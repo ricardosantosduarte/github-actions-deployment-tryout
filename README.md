@@ -15,8 +15,8 @@ No tenant/env picker — the single run walks all 13 targets in a fixed order.
 
 Two mechanisms do the work:
 
-- **Order** comes from job `needs:`. Every target is one job, each waiting on
-  the previous one, so they run strictly one at a time.
+- **Order** comes from job `needs:`. Section 1 runs in parallel; everything
+  after is sequential.
 - **Approvals** come from **GitHub Environment required reviewers**. A job that
   targets an environment with reviewers pauses the run until someone approves.
   A GitHub Environment is just an invented gate name you create in repo
@@ -24,24 +24,17 @@ Two mechanisms do the work:
   Azure environments are.
 
 ```
- 1. t1 d1
- 2. t1 s2
- 3. t3 s2
- 4. t2 s2
- 5. t1 s1
+Section 1 (parallel, on dispatch):  t1 d1   t1 s2   t3 s2   t2 s2   t1 s1
    === approve (gate 1) ===
- 6. t1 p2
- 7. t1 p1
+t1 prod (sequential):               t1 p2 -> t1 p1
    === approve (gate 2) ===
- 8. t2 s1
+Section 2 (t2, sequential):         t2 s1 -> t2 p2 -> t2 p1
    === approve (gate 3) ===
- 9. t2 p2
-10. t2 p1
-   === approve (gate 4) ===
-11. t3 s1
-12. t3 p2
-13. t3 p1
+Section 3 (t3, sequential):         t3 s1 -> t3 p2 -> t3 p1
 ```
+
+Within a section nothing pauses — the gate is only at its start. If you want
+each prod step to pause, add required reviewers to that prod's environment too.
 
 ## Files
 
@@ -62,17 +55,16 @@ t2-s1  t2-p2  t2-p1
 t3-s1  t3-p2  t3-p1
 ```
 
-Add **required reviewers** to the four that start each gated block, so the run
-pauses before them:
+Add **required reviewers** to the three that start each gated section, so the
+run pauses before them:
 
 ```
-t1-p2   (gate 1)
-t2-s1   (gate 2)
-t2-p2   (gate 3)
-t3-s1   (gate 4)
+t1-p2   (gate 1 — into t1 prod)
+t2-s1   (gate 2 — into section 2)
+t3-s1   (gate 3 — into section 3)
 ```
 
-Leave the other nine without reviewers so they flow straight through. Per-env
+Leave the other ten without reviewers so they flow straight through. Per-env
 Azure secrets, service-principal creds, URLs, and branch rules also live on
 these environments.
 
