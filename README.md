@@ -24,17 +24,17 @@ Two mechanisms do the work:
   Azure environments are.
 
 ```
-Section 1 (parallel, on dispatch):  t1 d1   t1 s2   t3 s2   t2 s2   t1 s1
-   === approve (gate 1) ===
-t1 prod (sequential):               t1 p2 -> t1 p1
-   === approve (gate 2) ===
-Section 2 (t2, sequential):         t2 s1 -> t2 p2 -> t2 p1
-   === approve (gate 3) ===
-Section 3 (t3, sequential):         t3 s1 -> t3 p2 -> t3 p1
+Section 1 (parallel, on dispatch):   t1 d1   t1 s2   t3 s2   t2 s2   t1 s1
+                                              │ (all green)
+        ┌─────────────────────────────────────┼─────────────────────────────┐
+   === approve (gate) ===            === approve (gate) ===         === approve (gate) ===
+   t1 p2 -> t1 p1                    t2 s1 -> t2 p2 -> t2 p1        t3 s1 -> t3 p2 -> t3 p1
 ```
 
-Within a section nothing pauses — the gate is only at its start. If you want
-each prod step to pause, add required reviewers to that prod's environment too.
+After Section 1 is green, the three branches fan out in parallel — each has one
+gate at its start and runs sequentially inside. Approve the three gates
+independently, in any order. Within a branch nothing pauses; if you want each
+prod step to pause, add required reviewers to that prod's environment too.
 
 ## Files
 
