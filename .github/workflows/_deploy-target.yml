@@ -1,0 +1,54 @@
+name: _deploy-target
+
+# Reusable workflow: deploys one tenant+env target.
+# The approval gate is the GitHub Environment named in `gh_environment`.
+# A run pauses here until an environment's required reviewers approve it.
+
+on:
+  workflow_call:
+    inputs:
+      tenant:
+        description: t1 | t2 | t3
+        required: true
+        type: string
+      env:
+        description: d1 | s1 | s2 | p1 | p2
+        required: true
+        type: string
+      gh_environment:
+        description: GitHub Environment to target (carries the approval gate, secrets, URL)
+        required: true
+        type: string
+      release_hash:
+        required: true
+        type: string
+      jira_release_id:
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.gh_environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enforce Jira release id on prod
+        run: |
+          case "${{ inputs.env }}" in
+            p*)
+              if [ -z "${{ inputs.jira_release_id }}" ]; then
+                echo "::error::jira_release_id is required for prod env '${{ inputs.env }}'"
+                exit 1
+              fi
+              ;;
+          esac
+
+      - name: Deploy
+        run: ./scripts/deploy.sh
+        env:
+          TENANT: ${{ inputs.tenant }}
+          ENV: ${{ inputs.env }}
+          RELEASE_HASH: ${{ inputs.release_hash }}
+          JIRA_RELEASE_ID: ${{ inputs.jira_release_id }}
