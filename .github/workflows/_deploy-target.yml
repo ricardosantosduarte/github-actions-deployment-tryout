@@ -7,6 +7,10 @@ name: _deploy-target
 on:
   workflow_call:
     inputs:
+      app:
+        description: app | bff | main
+        required: true
+        type: string
       tenant:
         description: t1 | t2 | t3
         required: true
@@ -48,6 +52,7 @@ jobs:
       - name: Deploy
         run: ./scripts/deploy.sh
         env:
+          APP: ${{ inputs.app }}
           TENANT: ${{ inputs.tenant }}
           ENV: ${{ inputs.env }}
           RELEASE_HASH: ${{ inputs.release_hash }}

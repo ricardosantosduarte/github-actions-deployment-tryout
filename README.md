@@ -6,8 +6,9 @@ tenant/env strictly in order, pausing for a manual approval at four points.
 ## The model
 
 One `workflow_dispatch` run (`Deploy`) covers the whole rollout. You fill in
-two inputs once:
+these inputs once:
 
+- `app` — dropdown: `app` / `bff` / `main`
 - `release_hash` — required
 - `jira_release_id` — required for prod (`p1`/`p2`), ignored for `d1`/`s1`/`s2`
 
@@ -38,10 +39,31 @@ prod step to pause, add required reviewers to that prod's environment too.
 
 ## Files
 
-- `.github/workflows/deploy.yml` — orchestrator; one job per target, chained.
+- `.github/workflows/deploy.yml` — orchestrator. Section 1 + t1 prod inline;
+  t2/t3 delegated to `deploy-tenant.yml`.
+- `.github/workflows/deploy-tenant.yml` — one tenant's `s1 -> p2 -> p1`
+  promotion. Has **both** `workflow_dispatch` (run standalone from the Actions
+  page, pick a tenant) and `workflow_call` (the orchestrator calls it).
 - `.github/workflows/_deploy-target.yml` — reusable workflow doing one deploy;
   holds the `environment:` (the gate) and the prod Jira-id check.
 - `scripts/deploy.sh` — stand-in deploy; replace with the real Azure deploy.
+
+## Calling a workflow from a workflow
+
+`deploy.yml` calls `deploy-tenant.yml` with `uses:` at the **job** level (not
+step level — that's how you call a workflow vs. an action). The called
+workflow must declare `on: workflow_call`. Nesting here is three deep, under
+the limit of four:
+
+```
+deploy.yml  ->  deploy-tenant.yml  ->  _deploy-target.yml
+```
+
+The dual-trigger trick: `deploy-tenant.yml` lists both `workflow_dispatch` and
+`workflow_call`, so the same file is runnable by a human from the UI and
+callable by the orchestrator — no duplication. Secrets pass down with
+`secrets: inherit`. The approval gates still fire because the called jobs reach
+their `environment:` exactly as inline jobs would.
 
 ## One-time GitHub setup
 

@@ -2,6 +2,7 @@
 set -euo pipefail
 
 echo "=== Deploy ==="
+echo "app:             ${APP}"
 echo "tenant:          ${TENANT}"
 echo "env:             ${ENV}"
 echo "release hash:    ${RELEASE_HASH}"
@@ -10,4 +11,4 @@ echo "================"
 
 # Stand-in for the real deploy. Replace with helm/kubectl/terraform/etc.
 sleep 2
-echo "Deployed ${TENANT}/${ENV} @ ${RELEASE_HASH}"
+echo "Deployed ${APP} to ${TENANT}/${ENV} @ ${RELEASE_HASH}"

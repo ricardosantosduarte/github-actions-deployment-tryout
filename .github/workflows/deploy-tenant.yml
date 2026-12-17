@@ -1,0 +1,80 @@
+name: Deploy tenant
+
+# A single tenant's prod promotion: s1 -> p2 -> p1, sequential, gated at s1.
+#
+# Two triggers, same file:
+#   workflow_dispatch  -> run it on its own from the Actions page (pick tenant)
+#   workflow_call      -> the orchestrator (deploy.yml) calls it per section
+#
+# This is the "workflow called from a workflow" pattern. It itself calls
+# _deploy-target.yml, so the nesting is:
+#   deploy.yml  ->  deploy-tenant.yml  ->  _deploy-target.yml   (3 of max 4)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App to deploy
+        required: true
+        type: choice
+        options: [app, bff, main]
+      tenant:
+        description: Tenant to promote
+        required: true
+        type: choice
+        options: [t2, t3]
+      release_hash:
+        required: true
+        type: string
+      jira_release_id:
+        description: Required for prod (p1/p2)
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      app:
+        required: true
+        type: string
+      tenant:
+        required: true
+        type: string
+      release_hash:
+        required: true
+        type: string
+      jira_release_id:
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  s1:
+    uses: ./.github/workflows/_deploy-target.yml
+    with:
+      app: ${{ inputs.app }}
+      tenant: ${{ inputs.tenant }}
+      env: s1
+      gh_environment: ${{ inputs.tenant }}-s1      # gate lives here
+      release_hash: ${{ inputs.release_hash }}
+      jira_release_id: ${{ inputs.jira_release_id }}
+
+  p2:
+    needs: [s1]
+    uses: ./.github/workflows/_deploy-target.yml
+    with:
+      app: ${{ inputs.app }}
+      tenant: ${{ inputs.tenant }}
+      env: p2
+      gh_environment: ${{ inputs.tenant }}-p2
+      release_hash: ${{ inputs.release_hash }}
+      jira_release_id: ${{ inputs.jira_release_id }}
+
+  p1:
+    needs: [p2]
+    uses: ./.github/workflows/_deploy-target.yml
+    with:
+      app: ${{ inputs.app }}
+      tenant: ${{ inputs.tenant }}
+      env: p1
+      gh_environment: ${{ inputs.tenant }}-p1
+      release_hash: ${{ inputs.release_hash }}
+      jira_release_id: ${{ inputs.jira_release_id }}
