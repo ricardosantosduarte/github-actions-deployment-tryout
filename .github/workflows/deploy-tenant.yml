@@ -48,6 +48,7 @@ on:
 
 jobs:
   s1:
+    name: Staging 1
     uses: ./.github/workflows/_deploy-target.yml
     with:
       app: ${{ inputs.app }}
