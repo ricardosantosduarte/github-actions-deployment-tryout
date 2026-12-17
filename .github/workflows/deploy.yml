@@ -6,17 +6,16 @@ name: Deploy
 #   t1 d1, t1 s2, t3 s2, t2 s2, t1 s1
 #
 # When all of Section 1 is green, three independent branches fan out in
-# PARALLEL, each with its own approval gate at the start and sequential inside:
-#   [gate] t1 p2 -> t1 p1
-#   [gate] t2 s1 -> t2 p2 -> t2 p1
-#   [gate] t3 s1 -> t3 p2 -> t3 p1
-#
-# The three gates are independent: approve each when ready, in any order, and
-# the branches advance concurrently.
+# PARALLEL and advance concurrently. Every step past Section 1 is gated:
+#   [gate] t1 p2 -> [gate] t1 p1
+#   [gate] t2 s1 -> [gate] t2 p2 -> [gate] t2 p1
+#   [gate] t3 s1 -> [gate] t3 p2 -> [gate] t3 p1
 #
 # Order comes from `needs:`. Approvals come from required reviewers on these
-# GitHub Environments (the three gate starts):
-#   "Tenant 1 - P2", "Tenant 2 - S1", "Tenant 3 - S1"
+# 8 GitHub Environments (Section 1 environments have no reviewers):
+#   "Tenant 1 - P2", "Tenant 1 - P1",
+#   "Tenant 2 - S1", "Tenant 2 - P2", "Tenant 2 - P1",
+#   "Tenant 3 - S1", "Tenant 3 - P2", "Tenant 3 - P1"
 
 on:
   workflow_dispatch:

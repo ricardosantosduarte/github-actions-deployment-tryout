@@ -28,14 +28,13 @@ Two mechanisms do the work:
 Section 1 (parallel, on dispatch):   t1 d1   t1 s2   t3 s2   t2 s2   t1 s1
                                               │ (all green)
         ┌─────────────────────────────────────┼─────────────────────────────┐
-   === approve (gate) ===            === approve (gate) ===         === approve (gate) ===
-   t1 p2 -> t1 p1                    t2 s1 -> t2 p2 -> t2 p1        t3 s1 -> t3 p2 -> t3 p1
+   🔒 t1 p2 -> 🔒 t1 p1          🔒 t2 s1 -> 🔒 t2 p2 -> 🔒 t2 p1   🔒 t3 s1 -> 🔒 t3 p2 -> 🔒 t3 p1
 ```
 
-After Section 1 is green, the three branches fan out in parallel — each has one
-gate at its start and runs sequentially inside. Approve the three gates
-independently, in any order. Within a branch nothing pauses; if you want each
-prod step to pause, add required reviewers to that prod's environment too.
+After Section 1 is green, the three branches fan out in parallel and advance
+concurrently. Every step past Section 1 is gated (🔒) — the run pauses for
+approval before each one. To drop a gate, remove the required reviewers from
+that step's environment.
 
 ## Files
 
@@ -59,16 +58,17 @@ Tenant 2 - S1    Tenant 2 - P2    Tenant 2 - P1
 Tenant 3 - S1    Tenant 3 - P2    Tenant 3 - P1
 ```
 
-Add **required reviewers** to the three that start each gated section, so the
-run pauses before them:
+Add **required reviewers** to these 8 — every step past Section 1 — so the run
+pauses before each:
 
 ```
-Tenant 1 - P2   (gate 1 — into t1 prod)
-Tenant 2 - S1   (gate 2 — into section 2)
-Tenant 3 - S1   (gate 3 — into section 3)
+Tenant 1 - P2    Tenant 1 - P1
+Tenant 2 - S1    Tenant 2 - P2    Tenant 2 - P1
+Tenant 3 - S1    Tenant 3 - P2    Tenant 3 - P1
 ```
 
-Leave the other ten without reviewers so they flow straight through. Per-env
+Leave the five Section 1 environments (`Tenant 1 - D1/S2/S1`, `Tenant 2 - S2`,
+`Tenant 3 - S2`) without reviewers so they flow straight through. Per-env
 Azure secrets, service-principal creds, URLs, and branch rules also live on
 these environments.
 
