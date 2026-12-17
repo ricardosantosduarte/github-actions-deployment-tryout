@@ -16,7 +16,7 @@ name: Deploy
 #
 # Order comes from `needs:`. Approvals come from required reviewers on these
 # GitHub Environments (the three gate starts):
-#   t1-p2, t2-s1, t3-s1
+#   "Tenant 1 - P2", "Tenant 2 - S1", "Tenant 3 - S1"
 
 on:
   workflow_dispatch:
@@ -40,75 +40,75 @@ jobs:
   t1-d1:
     name: Tenant 1 - D1
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t1, env: d1, gh_environment: t1-d1, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t1, env: d1, gh_environment: "Tenant 1 - D1", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t1-s2:
     name: Tenant 1 - S2
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t1, env: s2, gh_environment: t1-s2, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t1, env: s2, gh_environment: "Tenant 1 - S2", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t3-s2:
     name: Tenant 3 - S2
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t3, env: s2, gh_environment: t3-s2, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t3, env: s2, gh_environment: "Tenant 3 - S2", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t2-s2:
     name: Tenant 2 - S2
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t2, env: s2, gh_environment: t2-s2, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t2, env: s2, gh_environment: "Tenant 2 - S2", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t1-s1:
     name: Tenant 1 - S1
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t1, env: s1, gh_environment: t1-s1, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t1, env: s1, gh_environment: "Tenant 1 - S1", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   # ---- Gate 1 ---> t1 prod (sequential) -------------------------------------
   t1-p2:
     name: Tenant 1 - P2
     needs: [t1-d1, t1-s2, t3-s2, t2-s2, t1-s1]
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t1, env: p2, gh_environment: t1-p2, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t1, env: p2, gh_environment: "Tenant 1 - P2", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t1-p1:
     name: Tenant 1 - P1
     needs: [t1-p2]
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t1, env: p1, gh_environment: t1-p1, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t1, env: p1, gh_environment: "Tenant 1 - P1", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   # ---- Gate 2 ---> Section 2 (t2, sequential s1 -> p2 -> p1) -----------------
   t2-s1:
     name: Tenant 2 - S1
     needs: [t1-d1, t1-s2, t3-s2, t2-s2, t1-s1]
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t2, env: s1, gh_environment: t2-s1, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t2, env: s1, gh_environment: "Tenant 2 - S1", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t2-p2:
     name: Tenant 2 - P2
     needs: [t2-s1]
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t2, env: p2, gh_environment: t2-p2, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t2, env: p2, gh_environment: "Tenant 2 - P2", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t2-p1:
     name: Tenant 2 - P1
     needs: [t2-p2]
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t2, env: p1, gh_environment: t2-p1, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t2, env: p1, gh_environment: "Tenant 2 - P1", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   # ---- Gate 3 ---> Section 3 (t3, sequential s1 -> p2 -> p1) -----------------
   t3-s1:
     name: Tenant 3 - S1
     needs: [t1-d1, t1-s2, t3-s2, t2-s2, t1-s1]
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t3, env: s1, gh_environment: t3-s1, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t3, env: s1, gh_environment: "Tenant 3 - S1", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t3-p2:
     name: Tenant 3 - P2
     needs: [t3-s1]
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t3, env: p2, gh_environment: t3-p2, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t3, env: p2, gh_environment: "Tenant 3 - P2", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
 
   t3-p1:
     name: Tenant 3 - P1
     needs: [t3-p2]
     uses: ./.github/workflows/_deploy-target.yml
-    with: { app: "${{ inputs.app }}", tenant: t3, env: p1, gh_environment: t3-p1, release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }
+    with: { app: "${{ inputs.app }}", tenant: t3, env: p1, gh_environment: "Tenant 3 - P1", release_hash: "${{ inputs.release_hash }}", jira_release_id: "${{ inputs.jira_release_id }}" }

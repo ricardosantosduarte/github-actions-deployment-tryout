@@ -48,23 +48,24 @@ prod step to pause, add required reviewers to that prod's environment too.
 
 ## One-time GitHub setup
 
-Create one Environment per target (Settings → Environments). These names are
-arbitrary gate labels — they don't have to exist anywhere in Azure:
+Create one Environment per target (Settings → Environments), named exactly as
+below. These names are shown in the "Review deployments" approval dialog, so
+they're human-readable. They don't have to exist anywhere in Azure:
 
 ```
-t1-d1  t1-s2  t3-s2  t2-s2  t1-s1
-t1-p2  t1-p1
-t2-s1  t2-p2  t2-p1
-t3-s1  t3-p2  t3-p1
+Tenant 1 - D1    Tenant 1 - S2    Tenant 3 - S2    Tenant 2 - S2    Tenant 1 - S1
+Tenant 1 - P2    Tenant 1 - P1
+Tenant 2 - S1    Tenant 2 - P2    Tenant 2 - P1
+Tenant 3 - S1    Tenant 3 - P2    Tenant 3 - P1
 ```
 
 Add **required reviewers** to the three that start each gated section, so the
 run pauses before them:
 
 ```
-t1-p2   (gate 1 — into t1 prod)
-t2-s1   (gate 2 — into section 2)
-t3-s1   (gate 3 — into section 3)
+Tenant 1 - P2   (gate 1 — into t1 prod)
+Tenant 2 - S1   (gate 2 — into section 2)
+Tenant 3 - S1   (gate 3 — into section 3)
 ```
 
 Leave the other ten without reviewers so they flow straight through. Per-env
